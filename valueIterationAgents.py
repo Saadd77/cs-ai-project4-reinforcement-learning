@@ -65,6 +65,16 @@ class ValueIterationAgent(ValueEstimationAgent):
           value iteration, V_k+1(...) depends on V_k(...)'s.
         """
         "*** YOUR CODE HERE ***"
+        for _ in range(self.iterations):
+            # Use a new counter for batch updating
+            newValues = util.Counter()
+            for state in self.mdp.getStates():
+                if not self.mdp.isTerminal(state):
+                    action = self.computeActionFromValues(state)
+                    if action is not None:
+                        newValues[state] = self.computeQValueFromValues(state, action)
+            # Batch update completed
+            self.values = newValues
 
     def getValue(self, state):
         """
@@ -78,7 +88,11 @@ class ValueIterationAgent(ValueEstimationAgent):
           value function stored in self.values.
         """
         "*** YOUR CODE HERE ***"
-        util.raiseNotDefined()
+        qValue = 0.0
+        for nextState, prob in self.mdp.getTransitionStatesAndProbs(state, action):
+            reward = self.mdp.getReward(state, action, nextState)
+            qValue += prob * (reward + self.discount * self.getValue(nextState))
+        return qValue
 
     def computeActionFromValues(self, state):
         """
@@ -90,7 +104,19 @@ class ValueIterationAgent(ValueEstimationAgent):
           terminal state, you should return None.
         """
         "*** YOUR CODE HERE ***"
-        util.raiseNotDefined()
+        if self.mdp.isTerminal(state):
+            return None
+            
+        bestAction = None
+        maxQValue = float('-inf')
+        
+        for action in self.mdp.getPossibleActions(state):
+            qValue = self.computeQValueFromValues(state, action)
+            if qValue > maxQValue:
+                maxQValue = qValue
+                bestAction = action
+                
+        return bestAction
 
     def getPolicy(self, state):
         return self.computeActionFromValues(state)
